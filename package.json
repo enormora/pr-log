@@ -19,7 +19,7 @@
         "common-tags": "1.8.2",
         "date-fns": "4.4.0",
         "execa": "10.2.1",
-        "git-url-parse": "16.1.1",
+        "git-url-parse": "17.0.0",
         "loglevel": "1.9.2",
         "parse-github-repo-url": "1.4.1",
         "semver": "7.8.6",
