@@ -1,25 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Octokit } from '@octokit/rest';
-import { execa } from 'execa';
 import loglevel from 'loglevel';
 import { createCliRunner, type CliRunnerDependencies } from '../../lib/cli.ts';
-import { ensureCleanLocalGitStateFactory } from '../../lib/ensure-clean-local-git-state.ts';
-import { findRemoteAliasFactory } from '../../lib/find-remote-alias.ts';
-import { createCommandStringExecutor, createGitCommandRunner } from '../../lib/git-command-runner.ts';
-import { createLocalGitState } from '../../lib/local-git-state.ts';
-import {
-    createChangelogMarkdownRenderer,
-    createLatestVersionTagReader,
-    createMergedPullRequestReader
-} from '../../lib/pr-log-engine-cli-adapter.ts';
 import { createJsonFileReader } from '../../lib/read-json-file.ts';
 import { prependTextFile } from '../../lib/prepend-text-file.ts';
-import { createRemoteAliasReader } from '../../lib/remote-alias-reader.ts';
 import { createPullRequestLabelValidator } from '../../lib/validate-pull-request-labels.ts';
-import { createPrLogEngine, defaultPrLogConfig } from '../core/core.entry-point.ts';
+import { defaultPrLogConfig } from '../core/core.entry-point.ts';
+import { composeChangelog } from './changelog.composition.ts';
 import { readPackageMetadata } from './package-metadata.ts';
 import { createErrorReporter } from './error-reporter.ts';
+import { composeGitState } from './git-state.composition.ts';
 import { createProgram } from './program.ts';
 
 loglevel.enableAll();
@@ -41,30 +32,14 @@ const packageMetadata = await readPackageMetadata({
 
 const { GH_TOKEN } = process.env;
 const githubClient = new Octokit({ auth: GH_TOKEN });
-const labelLookupIntervalMilliseconds = 250;
-const maximumRateLimitRetryCount = 3;
 
 const changelogPath = path.join(process.cwd(), 'CHANGELOG.md');
-const executeCommandString = createCommandStringExecutor({ executeFile: execa, workingDirectory: process.cwd() });
-const gitCommandRunner = createGitCommandRunner({ execute: executeCommandString });
-const localGitState = createLocalGitState({ gitCommandRunner });
-const remoteAliasReader = createRemoteAliasReader({ gitCommandRunner });
-const findRemoteAlias = findRemoteAliasFactory({ remoteAliasReader });
-const prLogEngine = createPrLogEngine({
-    githubToken: GH_TOKEN,
-    workingDirectory: process.cwd(),
-    config: {
-        ...defaultPrLogConfig,
-        labelLookupIntervalMilliseconds,
-        maximumRateLimitRetryCount
-    }
-});
-const getLatestVersionTag = createLatestVersionTagReader(prLogEngine);
-const getMergedPullRequests = createMergedPullRequestReader(prLogEngine, {
-    targetName: undefined,
-    targetScopedLabelPattern: undefined
-});
-const renderChangelogMarkdown = createChangelogMarkdownRenderer(prLogEngine);
+const createCleanGitStateCheck = composeGitState(process.cwd());
+const { getLatestVersionTag, getMergedPullRequests, renderChangelogMarkdown, resolvePullRequestLabels } =
+    composeChangelog(
+        GH_TOKEN,
+        process.cwd()
+    );
 const reportError = createErrorReporter({
     writeError(message) {
         console.error(message);
@@ -88,10 +63,7 @@ const commandLineInterfaceProgram = createProgram({
             prependTextFile,
             packageInfo,
             logger: loglevel,
-            ensureCleanLocalGitState: ensureCleanLocalGitStateFactory(
-                { localGitState, findRemoteAlias },
-                { defaultBranch }
-            ),
+            ensureCleanLocalGitState: createCleanGitStateCheck(defaultBranch),
             getLatestVersionTag,
             getMergedPullRequests,
             getCurrentDate() {
@@ -106,9 +78,7 @@ const commandLineInterfaceProgram = createProgram({
         return createPullRequestLabelValidator({
             defaultPrLogConfig,
             packageInfo,
-            async resolvePullRequestLabels(input) {
-                return prLogEngine.resolvePullRequestLabels(input);
-            }
+            resolvePullRequestLabels
         });
     },
     reportError
