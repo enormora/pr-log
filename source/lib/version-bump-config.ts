@@ -2,7 +2,7 @@ import { isArray, isPlainObject, isString } from '@sindresorhus/is';
 
 export const versionBumpLevels = [ 'major', 'minor', 'patch' ] as const;
 
-export type VersionBumpLevel = (typeof versionBumpLevels)[number];
+export type VersionBumpLevel = typeof versionBumpLevels[number];
 
 export type VersionBumpConfig = Readonly<Record<VersionBumpLevel, readonly string[]>>;
 

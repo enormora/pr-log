@@ -23,9 +23,9 @@ type ValidateVersionNumberOptionsReleased = {
 };
 
 export type ValidateVersionNumberOptions =
-    | ValidateVersionNumberOptionsAuto
-    | ValidateVersionNumberOptionsReleased
-    | ValidateVersionNumberOptionsUnreleased;
+    ValidateVersionNumberOptionsAuto |
+    ValidateVersionNumberOptionsReleased |
+    ValidateVersionNumberOptionsUnreleased;
 
 export function createVersionNumber(value: string): Just<string> {
     const versionNumber = just(value);

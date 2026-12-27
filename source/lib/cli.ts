@@ -39,11 +39,11 @@ export type CliRunner = {
 type ReleasedCliRunOptions = Extract<CliRunOptions, { readonly unreleased: false; }>;
 type GenerateChangelogContext = Pick<
     CliRunnerDependencies,
-    | 'ensureCleanLocalGitState'
-    | 'getCurrentDate'
-    | 'getLatestVersionTag'
-    | 'getMergedPullRequests'
-    | 'renderChangelogMarkdown'
+    'ensureCleanLocalGitState' |
+    'getCurrentDate' |
+    'getLatestVersionTag' |
+    'getMergedPullRequests' |
+    'renderChangelogMarkdown'
 >;
 
 type ChangelogData = {

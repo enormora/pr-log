@@ -281,8 +281,8 @@ function extractPullRequestSubjectCommit(
     };
 }
 
-function extractRevertedCommitHash(commitBody: string | undefined): string | undefined {
-    const matches = /^This reverts commit (?<hash>[0-9a-f]+)\./mu.exec(commitBody ?? '');
+function extractRevertedCommitHash(commitBody = ''): string | undefined {
+    const matches = /^This reverts commit (?<hash>[0-9a-f]+)\./mu.exec(commitBody);
     return matches?.groups?.hash;
 }
 
@@ -357,11 +357,10 @@ async function createPullRequestFromSubjectCommit(
         input.githubRepo,
         pullRequestCommit.id
     );
-    if (pullRequestData === undefined) {
-        return undefined;
-    }
-
-    if (!pullRequestData.merged || pullRequestData.mergeCommitSha !== pullRequestCommit.hash) {
+    if (
+        pullRequestData === undefined || !pullRequestData.merged ||
+        pullRequestData.mergeCommitSha !== pullRequestCommit.hash
+    ) {
         return undefined;
     }
 

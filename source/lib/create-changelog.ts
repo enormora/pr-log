@@ -148,11 +148,11 @@ function getRuleKey(match: CollapseMatch, rule: CollapseRule): string {
 function getRuleGroups(match: CollapseMatch, rule: VersionChainCollapseRule): Readonly<[string, string, string]> {
     const key = getRuleKey(match, rule);
     const from = match.groups[rule.fromGroup];
-    const to = match.groups[rule.toGroup];
 
     if (from === undefined) {
         throw new TypeError(`Collapse rule for label "${rule.label}" requires capture group "${rule.fromGroup}"`);
     }
+    const to = match.groups[rule.toGroup];
     if (to === undefined) {
         throw new TypeError(`Collapse rule for label "${rule.label}" requires capture group "${rule.toGroup}"`);
     }
@@ -575,13 +575,18 @@ export function createChangelogFactory(dependencies: Dependencies): CreateChange
 
         let changelog = createChangelogTitle(options);
 
-        for (const [ label, displayLabel ] of config.validLabels) {
+        function formatLabelSection(label: string, displayLabel: string): string {
             const pullRequests = groupedPullRequests[label];
 
-            if (isArray(pullRequests)) {
-                const entries = collapseEntries(label, createChangelogEntries(pullRequests), config.collapseRules);
-                changelog += formatSection(displayLabel, entries, githubRepo);
+            if (!isArray(pullRequests)) {
+                return '';
             }
+            const entries = collapseEntries(label, createChangelogEntries(pullRequests), config.collapseRules);
+            return formatSection(displayLabel, entries, githubRepo);
+        }
+
+        for (const [ label, displayLabel ] of config.validLabels) {
+            changelog += formatLabelSection(label, displayLabel);
         }
 
         return changelog;

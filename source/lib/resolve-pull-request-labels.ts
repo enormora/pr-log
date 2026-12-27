@@ -87,7 +87,7 @@ function resolveTargetScopedLabel(options: TargetScopedLabelInput): string | und
             throw new TypeError(`Pull Request #${pullRequestId} has unknown label "${label}"`);
         }
 
-        return [ targetLabel ];
+        return targetLabel;
     });
     const [ targetScopedLabel ] = targetScopedLabels;
 

@@ -17,10 +17,10 @@ const config = {
 type FactoryResult = {
     readonly prLogEngine: Pick<
         PrLogEngine,
-        | 'collectMergedPullRequests'
-        | 'renderChangelog'
-        | 'resolveLatestSemverChangelogBaseRef'
-        | 'resolvePullRequestLabels'
+        'collectMergedPullRequests' |
+        'renderChangelog' |
+        'resolveLatestSemverChangelogBaseRef' |
+        'resolvePullRequestLabels'
     >;
     readonly collectMergedPullRequests: SinonSpy;
     readonly renderChangelog: SinonSpy;

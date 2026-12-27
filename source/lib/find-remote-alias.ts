@@ -13,8 +13,8 @@ export type RemoteAliasReader = {
 function isSameGitUrl(gitUrlA: string, gitUrlB: string): boolean {
     const parsedUrlA = parseGitUrl(gitUrlA);
     const parsedUrlB = parseGitUrl(gitUrlB);
-    const pathA = parsedUrlA.pathname.replace(/\.git$/, '');
-    const pathB = parsedUrlB.pathname.replace(/\.git$/, '');
+    const pathA = parsedUrlA.pathname.replace(/\.git$/u, '');
+    const pathB = parsedUrlB.pathname.replace(/\.git$/u, '');
 
     return parsedUrlA.resource === parsedUrlB.resource && pathA === pathB;
 }
