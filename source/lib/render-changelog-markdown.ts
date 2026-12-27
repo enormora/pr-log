@@ -31,8 +31,8 @@ type RenderUnreleasedChangelogMarkdownInput = RenderChangelogMarkdownInputBase &
 };
 
 export type RenderChangelogMarkdownInput =
-    | RenderReleasedChangelogMarkdownInput
-    | RenderUnreleasedChangelogMarkdownInput;
+    RenderReleasedChangelogMarkdownInput |
+    RenderUnreleasedChangelogMarkdownInput;
 
 type TargetChangelogSectionBase = {
     readonly targetName: string;

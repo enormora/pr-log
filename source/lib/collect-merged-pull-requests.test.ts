@@ -9,9 +9,9 @@ type TestPullRequestDataReader = {
     readonly readPullRequestData: ReturnType<typeof fake>;
 };
 
-function createPullRequestDataReader(title: string): TestPullRequestDataReader {
+function createPullRequestDataReader(): TestPullRequestDataReader {
     const readPullRequestData = fake.resolves({
-        title,
+        title: 'Use GitHub title',
         merged: true,
         mergeCommitSha: 'hash',
         labels: []
@@ -41,7 +41,7 @@ test('collects merged pull requests for a base ref', async function () {
             body: undefined
         }
     ]);
-    const { pullRequestDataReader, readPullRequestData } = createPullRequestDataReader('Use GitHub title');
+    const { pullRequestDataReader, readPullRequestData } = createPullRequestDataReader();
 
     const pullRequests = await collectMergedPullRequests({
         githubRepo: 'owner/repo',
@@ -82,7 +82,7 @@ test('removes a merge and its revert when both are in the range', async function
         githubRepo: 'owner/repo',
         baseRef: 'base-ref',
         git: { getFirstParentCommitLogs },
-        pullRequestDataReader: createPullRequestDataReader('Use GitHub title').pullRequestDataReader
+        pullRequestDataReader: createPullRequestDataReader().pullRequestDataReader
     });
 
     assert.deepStrictEqual(pullRequests, []);
@@ -97,7 +97,7 @@ test('keeps a revert when the reverted merge is outside the range', async functi
             body: 'This reverts commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.'
         }
     ]);
-    const { pullRequestDataReader, readPullRequestData } = createPullRequestDataReader('Use GitHub title');
+    const { pullRequestDataReader, readPullRequestData } = createPullRequestDataReader();
 
     const pullRequests = await collectMergedPullRequests({
         githubRepo: 'owner/repo',
@@ -149,7 +149,7 @@ test('throws when the reverted pull request cannot be extracted from the commit 
             githubRepo: 'owner/repo',
             baseRef: 'base-ref',
             git: { getFirstParentCommitLogs },
-            pullRequestDataReader: createPullRequestDataReader('Use GitHub title').pullRequestDataReader
+            pullRequestDataReader: createPullRequestDataReader().pullRequestDataReader
         }),
         { message: 'Failed to extract pull request id from reverted merge commit log' }
     );
@@ -266,13 +266,14 @@ test('throws when reading pull request subject commit data fails', async functio
         }
     ]);
 
+    const githubFailure = new Error('GitHub failed');
     await assert.rejects(
         collectMergedPullRequests({
             githubRepo: 'owner/repo',
             baseRef: 'base-ref',
             git: { getFirstParentCommitLogs },
             pullRequestDataReader: {
-                readPullRequestData: fake.rejects(new Error('GitHub failed')),
+                readPullRequestData: fake.rejects(githubFailure),
                 readCachedPullRequestLabels: fake.returns(undefined)
             }
         }),

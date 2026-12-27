@@ -17,7 +17,7 @@ function changedFile(path: string): PullRequestChangedFile {
 
 test('fetches changed files for pull requests', async function () {
     const getChangedFiles = fake(async function (_githubRepo, pullRequestId: number) {
-        return pullRequestId === 1 ? [ changedFile('source/a.ts') ] : [ changedFile('source/b.ts') ];
+        return [ changedFile(pullRequestId === 1 ? 'source/a.ts' : 'source/b.ts') ];
     });
 
     const changedFiles = await fetchPullRequestChangedFiles({

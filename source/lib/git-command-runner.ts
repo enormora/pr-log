@@ -159,7 +159,7 @@ async function readRemoteAliases(execute: GitCommandExecutor): Promise<readonly 
     const result = await execute('git remote -v');
 
     return splitLines(result.stdout).map(function (line: string) {
-        const remoteLineTokens = splitByPattern(line, /\s/);
+        const remoteLineTokens = splitByPattern(line, /\s/u);
         const [ alias, url ] = remoteLineTokens;
 
         if (url === undefined) {

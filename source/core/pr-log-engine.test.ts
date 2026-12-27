@@ -254,6 +254,8 @@ test('reads pull request changed files', async function () {
 
 test('filters pull requests by target files', function () {
     const engine = createEngine();
+    const sourceChange = changedFile('source/index.ts');
+    const documentationChange = changedFile('README.md');
 
     assert.deepStrictEqual(
         engine.filterPullRequestsByTargetFiles({
@@ -264,8 +266,8 @@ test('filters pull requests by target files', function () {
                 { id: documentationPullRequestId, title: 'Add docs' }
             ],
             changedFilesByPullRequest: new Map([
-                [ pullRequestId, [ changedFile('source/index.ts') ] ],
-                [ documentationPullRequestId, [ changedFile('README.md') ] ]
+                [ pullRequestId, [ sourceChange ] ],
+                [ documentationPullRequestId, [ documentationChange ] ]
             ]),
             ignoredAttributionPaths: []
         }),
