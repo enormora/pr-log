@@ -1,7 +1,7 @@
 import type { Logger } from 'loglevel';
 import type { CliRunOptions } from './cli-run-options.ts';
 import type { GetMergedPullRequests } from './get-merged-pull-requests.ts';
-import type { EnsureCleanLocalGitState } from './ensure-clean-local-git-state.ts';
+import type { EnsureCleanLocalGitState } from './git-state/ensure-clean-local-git-state.ts';
 import type { PrependTextFile } from './prepend-text-file.ts';
 import { getGithubRepoFromPackageInfo } from './package-info.ts';
 import {

@@ -1,8 +1,8 @@
-import type { PrLogEngine } from '../core/pr-log-engine.ts';
-import type { PrLogConfig } from './pr-log-config.ts';
-import type { GetMergedPullRequests } from './get-merged-pull-requests.ts';
-import type { renderChangelogMarkdown } from './render-changelog-markdown.ts';
-import type { GetLatestVersionTag } from './resolve-version-number.ts';
+import type { PrLogEngine } from '../../../core/pr-log-engine.ts';
+import type { PrLogConfig } from '../../../lib/pr-log-config.ts';
+import type { GetMergedPullRequests } from '../../../lib/get-merged-pull-requests.ts';
+import type { renderChangelogMarkdown } from '../../../lib/render-changelog-markdown.ts';
+import type { GetLatestVersionTag } from '../../../lib/resolve-version-number.ts';
 
 type MergedPullRequestReaderOptions = {
     readonly targetName: string | undefined;

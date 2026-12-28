@@ -1,10 +1,10 @@
-import type { CliRunnerDependencies } from '../../lib/cli.ts';
+import type { CliRunnerDependencies } from '../../../lib/cli.ts';
+import { createPrLogEngine, defaultPrLogConfig, type PrLogEngine } from '../../core/core.entry-point.ts';
 import {
     createChangelogMarkdownRenderer,
     createLatestVersionTagReader,
     createMergedPullRequestReader
-} from '../../lib/pr-log-engine-cli-adapter.ts';
-import { createPrLogEngine, defaultPrLogConfig, type PrLogEngine } from '../core/core.entry-point.ts';
+} from './changelog-adapter.ts';
 
 type ChangelogServices =
     Pick<CliRunnerDependencies, 'getLatestVersionTag' | 'getMergedPullRequests' | 'renderChangelogMarkdown'> &
@@ -13,7 +13,7 @@ type ChangelogServices =
 const labelLookupIntervalMilliseconds = 250;
 const maximumRateLimitRetryCount = 3;
 
-export function composeChangelog(githubToken: string | undefined, workingDirectory: string): ChangelogServices {
+export function createChangelogServices(githubToken: string | undefined, workingDirectory: string): ChangelogServices {
     const engine = createPrLogEngine({
         githubToken,
         workingDirectory,

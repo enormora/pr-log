@@ -1,5 +1,5 @@
+import type { GitCommandRunner } from '../git-command-runner.ts';
 import type { LocalGitState } from './ensure-clean-local-git-state.ts';
-import type { GitCommandRunner } from './git-command-runner.ts';
 
 export type LocalGitStateDependencies = {
     readonly gitCommandRunner: GitCommandRunner;

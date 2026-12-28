@@ -37,9 +37,6 @@ export default [
     },
     {
         ...nodeEntryPointFileConfig,
-        files: [
-            'source/packages/command-line-interface/bin.entry-point.ts',
-            'source/packages/command-line-interface/composition.ts'
-        ]
+        files: [ 'source/packages/command-line-interface/bin.entry-point.ts' ]
     }
 ];
