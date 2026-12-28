@@ -1,5 +1,5 @@
+import type { GitCommandRunner } from '../git-command-runner.ts';
 import type { RemoteAliasReader } from './find-remote-alias.ts';
-import type { GitCommandRunner } from './git-command-runner.ts';
 
 export type RemoteAliasReaderDependencies = {
     readonly gitCommandRunner: GitCommandRunner;

@@ -1,12 +1,12 @@
 import assert from 'node:assert';
 import { fake, type SinonSpy } from 'sinon';
-import type { PrLogEngine } from '../core/pr-log-engine.ts';
-import { defaultPrLogConfig } from './pr-log-config.ts';
+import type { PrLogEngine } from '../../../core/pr-log-engine.ts';
+import { defaultPrLogConfig } from '../../../lib/pr-log-config.ts';
 import {
     createChangelogMarkdownRenderer,
     createLatestVersionTagReader,
     createMergedPullRequestReader
-} from './pr-log-engine-cli-adapter.ts';
+} from './changelog-adapter.ts';
 
 const config = {
     ...defaultPrLogConfig,

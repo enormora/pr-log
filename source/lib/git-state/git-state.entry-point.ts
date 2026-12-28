@@ -1,14 +1,14 @@
 import { execa } from 'execa';
+import { createCommandStringExecutor, createGitCommandRunner } from '../git-command-runner.ts';
 import {
     ensureCleanLocalGitStateFactory,
     type EnsureCleanLocalGitState
-} from '../../lib/ensure-clean-local-git-state.ts';
-import { findRemoteAliasFactory } from '../../lib/find-remote-alias.ts';
-import { createCommandStringExecutor, createGitCommandRunner } from '../../lib/git-command-runner.ts';
-import { createLocalGitState } from '../../lib/local-git-state.ts';
-import { createRemoteAliasReader } from '../../lib/remote-alias-reader.ts';
+} from './ensure-clean-local-git-state.ts';
+import { findRemoteAliasFactory } from './find-remote-alias.ts';
+import { createLocalGitState } from './local-git-state.ts';
+import { createRemoteAliasReader } from './remote-alias-reader.ts';
 
-export function composeGitState(workingDirectory: string): (defaultBranch: string) => EnsureCleanLocalGitState {
+export function createGitStateCheck(workingDirectory: string): (defaultBranch: string) => EnsureCleanLocalGitState {
     const execute = createCommandStringExecutor({ executeFile: execa, workingDirectory });
     const gitCommandRunner = createGitCommandRunner({ execute });
     const localGitState = createLocalGitState({ gitCommandRunner });

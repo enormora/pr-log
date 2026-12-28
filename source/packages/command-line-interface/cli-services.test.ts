@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execa } from 'execa';
 import { defaultPrLogConfig } from '../core/core.entry-point.ts';
-import { composeChangelog } from './changelog.composition.ts';
-import { composeGitState } from './git-state.composition.ts';
+import { createGitStateCheck } from '../../lib/git-state/git-state.entry-point.ts';
+import { createChangelogServices } from './changelog/changelog.entry-point.ts';
 
 const githubRepo = 'example/changelog';
 const releaseTag = 'v1.2.3';
@@ -36,7 +36,7 @@ async function withTaggedRepository(check: (directory: string) => Promise<void>)
 test('the Git state check rejects untracked files in the configured repository', async function () {
     await withTaggedRepository(async function (directory) {
         await writeFile(join(directory, 'pending.txt'), '');
-        const checkGitState = composeGitState(directory)('main');
+        const checkGitState = createGitStateCheck(directory)('main');
 
         await assert.rejects(checkGitState(githubRepo), { message: 'Local copy is not clean' });
     });
@@ -44,7 +44,7 @@ test('the Git state check rejects untracked files in the configured repository',
 
 test('the changelog reads the release tag from the configured repository', async function () {
     await withTaggedRepository(async function (directory) {
-        const { getLatestVersionTag } = composeChangelog(undefined, directory);
+        const { getLatestVersionTag } = createChangelogServices(undefined, directory);
 
         assert.strictEqual(await getLatestVersionTag(), releaseTag);
     });
@@ -52,14 +52,14 @@ test('the changelog reads the release tag from the configured repository', async
 
 test('the changelog finds no merged pull requests after a tag at HEAD', async function () {
     await withTaggedRepository(async function (directory) {
-        const { getMergedPullRequests } = composeChangelog(undefined, directory);
+        const { getMergedPullRequests } = createChangelogServices(undefined, directory);
 
         assert.deepStrictEqual(await getMergedPullRequests(githubRepo, defaultPrLogConfig), []);
     });
 });
 
 test('the changelog renderer uses the requested version and date', function () {
-    const { renderChangelogMarkdown } = composeChangelog(undefined, '/unused');
+    const { renderChangelogMarkdown } = createChangelogServices(undefined, '/unused');
     const markdown = renderChangelogMarkdown({
         config: defaultPrLogConfig,
         currentDate: new Date(2020, 2, 4),
@@ -73,7 +73,7 @@ test('the changelog renderer uses the requested version and date', function () {
 });
 
 test('the label resolver returns an empty list for an empty batch', async function () {
-    const { resolvePullRequestLabels } = composeChangelog(undefined, '/unused');
+    const { resolvePullRequestLabels } = createChangelogServices(undefined, '/unused');
     const labeled = await resolvePullRequestLabels({
         config: defaultPrLogConfig,
         githubRepo,
