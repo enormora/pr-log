@@ -73,10 +73,14 @@ jobs:
                   node-version: 26
             - name: Install dependencies
               run: npm clean-install --ignore-scripts
+            - name: Test release tooling verification
+              run: node --test .github/scripts/verify-release-tooling.test.mjs
+            - name: Verify release tooling
+              run: bash .github/scripts/verify-release-tooling.sh packtory
             - name: Publish dry run
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: npx just publish-dry-run
+              run: ./node_modules/.bin/just publish-dry-run
 
     workflow-security:
         runs-on: ubuntu-latest
@@ -128,11 +132,15 @@ jobs:
             - name: Install dependencies
               run: npm clean-install --ignore-scripts
 
+            - name: Verify release tooling
+              if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+              run: bash .github/scripts/verify-release-tooling.sh packtory
+
             - name: Validate release pull request
               if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: npx just validate-release-pr
+              run: ./node_modules/.bin/just validate-release-pr
 
     publish-release:
         needs: [build, package-checks]
@@ -185,7 +193,10 @@ jobs:
             - name: Install dependencies
               run: npm clean-install --ignore-scripts
 
+            - name: Verify release tooling
+              run: bash .github/scripts/verify-release-tooling.sh packtory
+
             - name: Maintain release pull request
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: npx just prepare-release
+              run: ./node_modules/.bin/just prepare-release
