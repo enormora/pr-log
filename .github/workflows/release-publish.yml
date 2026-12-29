@@ -42,6 +42,9 @@ jobs:
             - name: Install workflow dependencies
               run: npm clean-install --ignore-scripts
 
+            - name: Verify workflow release tooling
+              run: bash .github/scripts/verify-release-tooling.sh packtory
+
             - name: Authorize release publish
               id: publish-target
               env:
@@ -51,9 +54,9 @@ jobs:
                   set -euo pipefail
 
                   if [ -n "$RELEASE_PULL_REQUEST_NUMBER" ]; then
-                      npx just authorize-release-publish --release-pull-request "$RELEASE_PULL_REQUEST_NUMBER"
+                      ./node_modules/.bin/just authorize-release-publish --release-pull-request "$RELEASE_PULL_REQUEST_NUMBER"
                   else
-                      npx just authorize-release-publish
+                      ./node_modules/.bin/just authorize-release-publish
                   fi
 
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,10 +78,15 @@ jobs:
               working-directory: target/release-source
               run: npm clean-install --ignore-scripts
 
+            - name: Verify release source tooling
+              if: steps.publish-target.outputs.should_publish == 'true'
+              working-directory: target/release-source
+              run: bash "$GITHUB_WORKSPACE/.github/scripts/verify-release-tooling.sh" compile
+
             - name: Prepare release source
               if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
-              run: npx just compile
+              run: ./node_modules/.bin/just compile
 
             - name: Check packages
               if: steps.publish-target.outputs.should_publish == 'true'
@@ -87,26 +95,6 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   "$GITHUB_WORKSPACE/node_modules/.bin/packtory" publish
-
-            - name: Audit release tooling
-              if: steps.publish-target.outputs.should_publish == 'true'
-              run: |
-                  mkdir -p target/release
-                  npm audit signatures --json --include-attestations > target/release/npm-audit-signatures.json
-                  node --input-type=module <<'NODE'
-                  import fs from 'node:fs/promises';
-
-                  const report = JSON.parse(
-                      await fs.readFile('target/release/npm-audit-signatures.json', { encoding: 'utf8' })
-                  );
-                  const packtory = report.verified.find((entry) => {
-                      return entry.name === '@packtory/cli';
-                  });
-
-                  if (packtory?.attestations?.provenance?.predicateType !== 'https://slsa.dev/provenance/v1') {
-                      throw new Error('Missing npm provenance for @packtory/cli');
-                  }
-                  NODE
 
             - name: Publish packages
               if: steps.publish-target.outputs.should_publish == 'true'
