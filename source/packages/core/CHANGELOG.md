@@ -1,3 +1,20 @@
+## 0.0.6 (December 30, 2026)
+
+### Features
+
+* Add opt-in dependency upgrade grouping to pr-log ([#810](https://github.com/enormora/pr-log/pull/810))
+
+### Dependency Upgrades
+
+* Update ESLint presets ([#802](https://github.com/enormora/pr-log/pull/802))
+* ⬆️ Update dependency execa to v10.2.1 ([#776](https://github.com/enormora/pr-log/pull/776), [#766](https://github.com/enormora/pr-log/pull/766))
+* ⬆️ Update dependency semver to v7.8.6 ([#787](https://github.com/enormora/pr-log/pull/787))
+
+### Build-Related
+
+* Update `@enormora/tsconfig` to `0.0.3` ([#786](https://github.com/enormora/pr-log/pull/786))
+* Adopt `@enormora/tsconfig` ([#785](https://github.com/enormora/pr-log/pull/785))
+
 ## 0.0.5 (September 14, 2026)
 
 ### Features
