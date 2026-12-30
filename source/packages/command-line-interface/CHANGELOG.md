@@ -1,3 +1,26 @@
+## 6.6.0 (December 30, 2026)
+
+### Features
+
+* Add opt-in dependency upgrade grouping to pr-log ([#810](https://github.com/enormora/pr-log/pull/810))
+
+### Dependency Upgrades
+
+* Update ESLint presets ([#802](https://github.com/enormora/pr-log/pull/802))
+* Update @pr-log/core to 0.0.6
+* ⬆️ Update dependency execa to v10.2.1 ([#776](https://github.com/enormora/pr-log/pull/776), [#766](https://github.com/enormora/pr-log/pull/766))
+* ⬆️ Update dependency git-url-parse to v17 ([#798](https://github.com/enormora/pr-log/pull/798), [#796](https://github.com/enormora/pr-log/pull/796))
+
+### Code Refactoring
+
+* Give CLI Git checks and changelog services module entry points ([#804](https://github.com/enormora/pr-log/pull/804))
+* Compose PR Log Git and changelog services independently ([#803](https://github.com/enormora/pr-log/pull/803))
+
+### Build-Related
+
+* Update `@enormora/tsconfig` to `0.0.3` ([#786](https://github.com/enormora/pr-log/pull/786))
+* Adopt `@enormora/tsconfig` ([#785](https://github.com/enormora/pr-log/pull/785))
+
 ## 6.5.0 (September 14, 2026)
 
 ### Features
