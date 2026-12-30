@@ -1,12 +1,11 @@
 import { oneLine } from 'common-tags';
+import type { GitCommandRunner } from '../git-command-runner.ts';
 import type { FindRemoteAlias } from './find-remote-alias.ts';
 
-export type LocalGitState = {
-    getShortStatus: () => Promise<string>;
-    getCurrentBranchName: () => Promise<string>;
-    fetchRemote: (remoteAlias: string) => Promise<void>;
-    getSymmetricDifferencesBetweenBranches: (branchA: string, branchB: string) => Promise<readonly string[]>;
-};
+export type LocalGitState = Pick<
+    GitCommandRunner,
+    'fetchRemote' | 'getCurrentBranchName' | 'getShortStatus' | 'getSymmetricDifferencesBetweenBranches'
+>;
 
 type EnsureCleanLocalGitStateOptions = {
     readonly defaultBranch: string;

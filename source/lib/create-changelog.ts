@@ -10,7 +10,7 @@ import type {
     SameTitleCollapseRule,
     VersionChainCollapseRule
 } from './pr-log-config.ts';
-import type { ChangelogEntryInput } from './render-changelog-markdown.ts';
+import type { ChangelogEntryInput } from './resolve-pull-request-labels.ts';
 
 function formatLinkToPullRequest(pullRequestId: number, repo: string): string {
     return `[#${pullRequestId}](https://github.com/${repo}/pull/${pullRequestId})`;
@@ -87,13 +87,12 @@ type RuleMatch = CollapseMatch & {
     readonly to: string;
 };
 
-type HighestVersionRuleMatch = CollapseMatch & {
+type KeyedRuleMatch = CollapseMatch & {
     readonly key: string;
-    readonly version: string;
 };
 
-type SameTitleRuleMatch = CollapseMatch & {
-    readonly key: string;
+type HighestVersionRuleMatch = KeyedRuleMatch & {
+    readonly version: string;
 };
 
 type CollapseChain = {
@@ -198,27 +197,10 @@ function getVersionChainRuleMatch(
     return { key, from, to, groups: { ...match.groups } };
 }
 
-function getHighestVersionRuleMatch(
+function getKeyedRuleMatch(
     entry: ChangelogEntryWithLabel,
-    rule: HighestVersionCollapseRule
-): HighestVersionRuleMatch | undefined {
-    const match = rule.pattern.exec(entry.title);
-
-    if (match?.groups === undefined) {
-        return undefined;
-    }
-
-    const groups = { ...match.groups };
-    const key = getRuleKey({ groups }, rule);
-    const version = getSemverGroup({ groups }, rule);
-
-    return { key, version, groups };
-}
-
-function getSameTitleRuleMatch(
-    entry: ChangelogEntryWithLabel,
-    rule: SameTitleCollapseRule
-): SameTitleRuleMatch | undefined {
+    rule: HighestVersionCollapseRule | SameTitleCollapseRule
+): KeyedRuleMatch | undefined {
     const match = rule.pattern.exec(entry.title);
 
     if (match?.groups === undefined) {
@@ -229,6 +211,19 @@ function getSameTitleRuleMatch(
     const key = getRuleKey({ groups }, rule);
 
     return { key, groups };
+}
+
+function getHighestVersionRuleMatch(
+    entry: ChangelogEntryWithLabel,
+    rule: HighestVersionCollapseRule
+): HighestVersionRuleMatch | undefined {
+    const match = getKeyedRuleMatch(entry, rule);
+
+    if (match === undefined) {
+        return undefined;
+    }
+
+    return { ...match, version: getSemverGroup(match, rule) };
 }
 
 function createExtendedChain(
@@ -375,7 +370,7 @@ function createHighestVersionGroupsByKey(
 function createSameTitleCollapseGroup(
     index: number,
     entry: ChangelogEntryWithLabel,
-    ruleMatch: SameTitleRuleMatch
+    ruleMatch: KeyedRuleMatch
 ): CollapseChain {
     return createCollapseChain(index, entry, ruleMatch.groups);
 }
@@ -398,7 +393,7 @@ function updateSameTitleGroupsByKey(
     index: number,
     rule: SameTitleCollapseRule
 ): ReadonlyMap<string, CollapseChain> {
-    const ruleMatch = getSameTitleRuleMatch(entry, rule);
+    const ruleMatch = getKeyedRuleMatch(entry, rule);
 
     if (ruleMatch === undefined) {
         return groupsByKey;

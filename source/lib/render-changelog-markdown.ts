@@ -2,16 +2,8 @@ import { nothing } from 'true-myth/maybe';
 import { err, ok, type Result } from 'true-myth/result';
 import { createChangelogFactory, formatChangelogDate } from './create-changelog.ts';
 import type { PrLogConfig } from './pr-log-config.ts';
-import type { PullRequestWithLabel } from './resolve-pull-request-labels.ts';
+import type { ChangelogEntryInput } from './resolve-pull-request-labels.ts';
 import { createVersionNumber } from './version-number.ts';
-
-export type LinklessChangelogEntry = {
-    readonly id: undefined;
-    readonly title: string;
-    readonly label: string;
-};
-
-export type ChangelogEntryInput = LinklessChangelogEntry | PullRequestWithLabel;
 
 type RenderChangelogMarkdownInputBase = {
     readonly config: PrLogConfig;
@@ -189,9 +181,6 @@ export function renderChangelogMarkdown(input: RenderChangelogMarkdownInput): st
         versionNumber: createVersionNumber(input.versionNumber)
     });
 }
-
-export const renderTargetChangelogMarkdown: (input: RenderTargetChangelogMarkdownInput) => string =
-    renderChangelogMarkdown;
 
 function renderTargetSectionTitle(
     input: RenderGroupedTargetChangelogMarkdownInput,

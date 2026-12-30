@@ -29,17 +29,16 @@ import {
 import { proposeVersionNumber as proposeVersionNumberValue } from '../lib/propose-version-number.ts';
 import {
     resolvePullRequestLabels as resolvePullRequestLabelsValue,
+    type ChangelogEntryInput as ChangelogEntryInputValue,
+    type LinklessChangelogEntry as LinklessChangelogEntryValue,
     type PullRequestWithLabel as PullRequestWithLabelValue
 } from '../lib/resolve-pull-request-labels.ts';
 import {
     renderGroupedTargetChangelogMarkdown,
     renderChangelogMarkdown,
-    renderTargetChangelogMarkdown,
     extractChangelogReleaseSection as extractChangelogReleaseSectionValue,
-    type ChangelogEntryInput as ChangelogEntryInputValue,
     type ExtractChangelogReleaseSectionInput as ExtractChangelogReleaseSectionInputValue,
     type ExtractChangelogReleaseSectionResult as ExtractChangelogReleaseSectionResultValue,
-    type LinklessChangelogEntry as LinklessChangelogEntryValue,
     type RenderChangelogMarkdownInput as RenderChangelogMarkdownInputValue,
     type RenderGroupedTargetChangelogMarkdownInput as RenderGroupedTargetChangelogMarkdownInputValue,
     type RenderTargetChangelogMarkdownInput as RenderTargetChangelogMarkdownInputValue,
@@ -231,7 +230,7 @@ export function createPrLogEngineWithDependencies(dependencies: PrLogEngineDepen
 
         extractChangelogReleaseSection: extractChangelogReleaseSectionValue,
         renderChangelog: renderChangelogMarkdown,
-        renderTargetChangelog: renderTargetChangelogMarkdown,
+        renderTargetChangelog: renderChangelogMarkdown,
         renderGroupedTargetChangelog: renderGroupedTargetChangelogMarkdown,
         updateChangelog: updateChangelogMarkdown
     };
@@ -247,7 +246,6 @@ export type PackageChangelogBaseRefInput = PackageChangelogBaseRefInputValue;
 export type PullRequest = PullRequestValue;
 export type PullRequestChangedFile = PullRequestChangedFileValue;
 export type PullRequestWithLabel = PullRequestWithLabelValue;
-export type PrLogConfig = PrLogConfigValue;
 export type RenderGroupedTargetChangelogMarkdownInput = RenderGroupedTargetChangelogMarkdownInputValue;
 export type RenderChangelogMarkdownInput = RenderChangelogMarkdownInputValue;
 export type RenderTargetChangelogMarkdownInput = RenderTargetChangelogMarkdownInputValue;

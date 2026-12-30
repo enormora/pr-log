@@ -1,4 +1,4 @@
-export type ErrorReporterOptions = {
+type ErrorReporterOptions = {
     readonly isTracingEnabled: boolean;
 };
 

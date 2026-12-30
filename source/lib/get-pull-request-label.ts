@@ -1,6 +1,6 @@
 import { isError, isFiniteNumber, isString } from '@sindresorhus/is';
 import { of } from 'true-myth/maybe';
-import { splitByString } from './split.ts';
+import { determineRepoDetails } from './repo-details.ts';
 import type { PullRequestLabelReader } from './resolve-pull-request-labels.ts';
 
 export type GitHubPullRequestLabelReaderDependencies = {
@@ -24,7 +24,6 @@ type GitHubPullRequestLabelRequest = {
     readonly issue_number: number;
 };
 
-export type GetPullRequestLabel = typeof getPullRequestLabel;
 export type GetPullRequestLabels = typeof getPullRequestLabels;
 type Headers = Readonly<Record<string, number | string | undefined>>;
 type GitHubClientError = {
@@ -38,16 +37,6 @@ const millisecondsPerSecond = 1000;
 const noDelayMilliseconds = 0;
 const forbiddenStatusCode = 403;
 const tooManyRequestsStatusCode = 429;
-
-function determineRepoDetails(githubRepo: string): Readonly<[owner: string, repo: string]> {
-    const [ owner, repo ] = splitByString(githubRepo, '/');
-
-    if (repo === undefined) {
-        throw new TypeError('Could not find a repository');
-    }
-
-    return [ owner, repo ];
-}
 
 type Label = {
     readonly name: string;

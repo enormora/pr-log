@@ -1,5 +1,5 @@
 import { isError, isFiniteNumber, isUndefined } from '@sindresorhus/is';
-import { splitByString } from './split.ts';
+import { determineRepoDetails } from './repo-details.ts';
 
 type PullRequestDataRequest = {
     readonly owner: string;
@@ -28,7 +28,7 @@ export type PullRequestDataGitHubClient = {
     };
 };
 
-export type PullRequestData = {
+type PullRequestData = {
     readonly title: string;
     readonly merged: boolean;
     readonly mergeCommitSha: string | null;
@@ -53,16 +53,6 @@ type GitHubClientError = {
 type ErrorStatusCarrier = Readonly<Record<'status', unknown>>;
 
 const notFoundStatusCode = 404;
-
-function determineRepoDetails(githubRepo: string): Readonly<[owner: string, repo: string]> {
-    const [ owner, repo ] = splitByString(githubRepo, '/');
-
-    if (repo === undefined) {
-        throw new TypeError('Could not find a repository');
-    }
-
-    return [ owner, repo ];
-}
 
 function createCacheKey(githubRepo: string, pullRequestId: number): string {
     return `${githubRepo}#${pullRequestId}`;
@@ -171,7 +161,7 @@ export type PullRequest = {
     readonly title: string;
 };
 
-export type FirstParentCommitLogEntry = {
+type FirstParentCommitLogEntry = {
     readonly hash: string;
     readonly parents: readonly string[];
     readonly subject: string;

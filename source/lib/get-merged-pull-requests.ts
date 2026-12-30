@@ -14,7 +14,7 @@ import {
 } from './resolve-pull-request-labels.ts';
 import type { PrLogConfig } from './pr-log-config.ts';
 
-export type PullRequest = PullRequestValue;
+type PullRequest = PullRequestValue;
 export type PullRequestWithLabel = PullRequestWithLabelValue;
 
 export type GetMergedPullRequestsDependencies = {
