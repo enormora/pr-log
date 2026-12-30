@@ -180,7 +180,7 @@ test('uses custom labels if they are provided in package.json', async function (
         ]),
         versionBumps: {
             major: [ 'breaking' ],
-            minor: [ 'feature' ],
+            minor: [ 'feature', 'enhancement' ],
             patch: [ 'foo', 'bar' ]
         }
     };

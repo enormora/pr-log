@@ -192,7 +192,7 @@ You can also run `pr-log --auto-version` to derive the next version number from 
 The default bump precedence is:
 
 - `breaking` -> major
-- `feature` -> minor
+- `feature` or `enhancement` -> minor
 - any other valid label -> patch
 
 Example:

@@ -19,13 +19,15 @@ function isVersionBumpLevel(value: string): value is VersionBumpLevel {
 }
 
 export function createDefaultVersionBumpConfig(validLabels: ReadonlyMap<string, string>): VersionBumpConfig {
-    const allLabels = Array.from(validLabels.keys());
+    const major = [ 'breaking' ];
+    const minor = [ 'feature', 'enhancement' ];
+    const labelsAbovePatch = new Set([ ...major, ...minor ]);
 
     return {
-        major: [ 'breaking' ],
-        minor: [ 'feature' ],
-        patch: allLabels.filter(function (label) {
-            return label !== 'breaking' && label !== 'feature';
+        major,
+        minor,
+        patch: Array.from(validLabels.keys()).filter(function (label) {
+            return !labelsAbovePatch.has(label);
         })
     };
 }

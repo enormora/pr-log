@@ -30,7 +30,7 @@ test('validates pull request labels with package configuration', async function 
                 ...defaultPrLogConfig,
                 validLabels,
                 ignoredLabels: [ 'release' ],
-                versionBumps: { major: [ 'breaking' ], minor: [ 'feature' ], patch: [ 'custom' ] }
+                versionBumps: { major: [ 'breaking' ], minor: [ 'feature', 'enhancement' ], patch: [ 'custom' ] }
             },
             pullRequests: [ { id: pullRequestId, title: '' } ],
             targetName: undefined,
