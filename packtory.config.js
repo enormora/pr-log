@@ -13,20 +13,18 @@ async function readPackageInfo() {
     return JSON.parse(packageJsonContent);
 }
 
-function sharedPackageAttributes(packageInfo) {
-    return {
-        author: packageInfo.author,
-        contributors: packageInfo.contributors,
-        license: packageInfo.license,
-        repository: packageInfo.repository,
-        engines: packageInfo.engines
-    };
-}
-
 function commonPackageSettings(packageInfo) {
     return {
         sourcesFolder,
         mainPackageManifest: packageInfo,
+        additionalFiles: [ { inputFilePath: licensePath, targetFilePath: 'LICENSE' } ],
+        additionalPackageManifestAttributes: {
+            author: packageInfo.author,
+            contributors: packageInfo.contributors,
+            license: packageInfo.license,
+            repository: packageInfo.repository,
+            engines: packageInfo.engines
+        },
         deadCodeElimination: { enabled: true },
         publishSettings: {
             access: 'public',
@@ -41,18 +39,11 @@ function registrySettings() {
     };
 }
 
-function publishedPackageFiles(readmePath) {
-    return [
-        { inputFilePath: licensePath, targetFilePath: 'LICENSE' },
-        { inputFilePath: readmePath, targetFilePath: 'README.md' }
-    ];
-}
-
-function corePackage(sharedAttributes) {
+function corePackage() {
     return {
         name: '@pr-log/core',
         versioning: { automatic: true, minimumVersion: '0.0.1' },
-        additionalFiles: publishedPackageFiles(coreReadmePath),
+        additionalFiles: [ { inputFilePath: coreReadmePath, targetFilePath: 'README.md' } ],
         roots: {
             main: {
                 javaScript: 'packages/core/core.entry-point.js',
@@ -60,21 +51,20 @@ function corePackage(sharedAttributes) {
             }
         },
         additionalPackageManifestAttributes: {
-            ...sharedAttributes,
             description: 'Library API for changelog generation from GitHub pull requests',
             keywords: [ 'pr-log', 'changelog', 'github', 'pull-request', 'release-plan' ]
         }
     };
 }
 
-function cliPackage(packageInfo, sharedAttributes) {
+function cliPackage(packageInfo) {
     return {
         name: 'pr-log',
         versioning: {
             automatic: false,
             source: 'pull-request-labels'
         },
-        additionalFiles: publishedPackageFiles(cliReadmePath),
+        additionalFiles: [ { inputFilePath: cliReadmePath, targetFilePath: 'README.md' } ],
         roots: {
             cli: {
                 javaScript: 'packages/command-line-interface/bin.entry-point.js',
@@ -85,7 +75,6 @@ function cliPackage(packageInfo, sharedAttributes) {
             executables: [ { root: 'cli', name: 'pr-log' } ]
         },
         additionalPackageManifestAttributes: {
-            ...sharedAttributes,
             description: packageInfo.description,
             keywords: packageInfo.keywords
         },
@@ -157,7 +146,6 @@ function releasePullRequestSettings() {
  */
 export async function buildConfiguration() {
     const packageInfo = await readPackageInfo();
-    const sharedAttributes = sharedPackageAttributes(packageInfo);
     return {
         registrySettings: registrySettings(),
         changelog: createChangelogSettings(),
@@ -174,6 +162,6 @@ export async function buildConfiguration() {
             nodeEngineCompatibility: { enabled: true }
         },
         releasePullRequest: releasePullRequestSettings(),
-        packages: [ corePackage(sharedAttributes), cliPackage(packageInfo, sharedAttributes) ]
+        packages: [ corePackage(), cliPackage(packageInfo) ]
     };
 }
