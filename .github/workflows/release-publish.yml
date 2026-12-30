@@ -21,16 +21,19 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    publish-release:
+    authorize-release:
         runs-on: ubuntu-latest
-        name: Publish release
+        name: Authorize release
         permissions:
-            contents: write # required to create release tags and GitHub releases
-            id-token: write # required by npm trusted publishing to mint the OIDC token
+            contents: read # required for actions/checkout to read the workflow source
             pull-requests: read # required to validate release PR identity before publishing
+        outputs:
+            should_publish: ${{ steps.publish-target.outputs.should_publish }}
+            publish_commit_sha: ${{ steps.publish-target.outputs.publish_commit_sha }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
+                  ref: ${{ github.workflow_sha }}
                   fetch-depth: 0
                   persist-credentials: false
 
@@ -54,42 +57,83 @@ jobs:
                   set -euo pipefail
 
                   if [ -n "$RELEASE_PULL_REQUEST_NUMBER" ]; then
-                      ./node_modules/.bin/just authorize-release-publish --release-pull-request "$RELEASE_PULL_REQUEST_NUMBER"
+                      ./node_modules/.bin/packtory release-pull-request authorize-publish --release-pull-request "$RELEASE_PULL_REQUEST_NUMBER"
                   else
-                      ./node_modules/.bin/just authorize-release-publish
+                      ./node_modules/.bin/packtory release-pull-request authorize-publish
                   fi
 
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Verify approved commit
               if: steps.publish-target.outputs.should_publish == 'true'
+              env:
+                  APPROVED_COMMIT: ${{ steps.publish-target.outputs.publish_commit_sha }}
+              run: |
+                  if [[ ! "$APPROVED_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+                      echo "::error::Release authorization did not return a full commit SHA"
+                      exit 1
+                  fi
+
+    publish-release:
+        needs: authorize-release
+        if: needs.authorize-release.outputs.should_publish == 'true'
+        runs-on: ubuntu-latest
+        name: Publish release
+        permissions:
+            contents: write # required to create release tags and GitHub releases
+            id-token: write # required by npm trusted publishing to mint the OIDC token
+            pull-requests: read # required for release changelog attribution
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  ref: ${{ steps.publish-target.outputs.publish_commit_sha }}
+                  ref: ${{ github.workflow_sha }}
+                  persist-credentials: false
+
+            - name: Use Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+
+            - name: Install workflow dependencies
+              run: npm clean-install --ignore-scripts
+
+            - name: Verify workflow release tooling
+              run: bash .github/scripts/verify-release-tooling.sh packtory
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ needs.authorize-release.outputs.publish_commit_sha }}
                   fetch-depth: 0
                   path: target/release-source
                   persist-credentials: false
 
+            - name: Verify approved source checkout
+              working-directory: target/release-source
+              env:
+                  APPROVED_COMMIT: ${{ needs.authorize-release.outputs.publish_commit_sha }}
+              run: |
+                  source_commit=$(git rev-parse --verify HEAD)
+                  if [[ "$source_commit" != "$APPROVED_COMMIT" ]]; then
+                      echo "::error::Release source checkout differs from the authorized commit"
+                      exit 1
+                  fi
+
             - name: Use Node.js
-              if: steps.publish-target.outputs.should_publish == 'true'
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: 26
 
             - name: Install release dependencies
-              if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
               run: npm clean-install --ignore-scripts
 
             - name: Verify release source tooling
-              if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
               run: bash "$GITHUB_WORKSPACE/.github/scripts/verify-release-tooling.sh" compile
 
             - name: Prepare release source
-              if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
               run: ./node_modules/.bin/just compile
 
             - name: Check packages
-              if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -97,7 +141,6 @@ jobs:
                   "$GITHUB_WORKSPACE/node_modules/.bin/packtory" publish
 
             - name: Publish packages
-              if: steps.publish-target.outputs.should_publish == 'true'
               working-directory: target/release-source
               env:
                   GH_TOKEN: ${{ github.token }}
