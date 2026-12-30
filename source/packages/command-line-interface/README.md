@@ -83,6 +83,21 @@ Refer to the [`date-fns` documentation](https://date-fns.org/docs/format) for de
 
 #### Collapse repeated pull requests
 
+Set `pr-log.collapseDependencyUpgrades` to `true` in `package.json` to group common dependency update titles under the `upgrade` label.
+
+```json
+{
+    "pr-log": {
+        "collapseDependencyUpgrades": true
+    }
+}
+```
+
+The built-in rules join version chains, select the highest version when titles specify only a target, and group repeated maintenance titles such as `Lock file maintenance`.
+Version titles use numeric targets such as `v12`, `1.2`, or `1.2.3-beta.1`.
+Backticks around dependency names and versions are optional, and grouped entries retain all contributing pull request links.
+When both settings are present, pr-log applies the configured `collapseRules` before the built-in rules.
+
 If your changelog tends to collect several pull requests that represent one logical change, you can configure `pr-log.collapseRules`.
 This is useful for dependency upgrade bots, but the feature is intentionally generic and works with any pull request title format you control.
 

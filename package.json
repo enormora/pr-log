@@ -51,6 +51,7 @@
         "url": "https://github.com/enormora/pr-log.git"
     },
     "pr-log": {
+        "collapseDependencyUpgrades": true,
         "ignoredLabels": [
             "release"
         ]

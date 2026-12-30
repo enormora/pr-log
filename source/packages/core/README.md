@@ -52,6 +52,19 @@ Changelog behavior is configured with `PrLogConfig`.
 Start from `defaultPrLogConfig` and override the fields your integration owns:
 
 ```ts
+import { createDependencyUpgradeCollapseRules, defaultPrLogConfig } from '@pr-log/core';
+
+const config = {
+    ...defaultPrLogConfig,
+    ignoredLabels: [ 'release' ],
+    collapseRules: createDependencyUpgradeCollapseRules()
+};
+```
+
+The built-in rules apply to `upgrade` entries. To combine them with custom rules, place your rules first in `collapseRules`.
+For a different title format or label, configure a custom rule:
+
+```ts
 const config = {
     ...defaultPrLogConfig,
     validLabels: new Map([ [ 'change', 'Changes' ] ]),
@@ -65,20 +78,6 @@ const config = {
             keyGroup: 'dependency',
             fromGroup: 'from',
             toGroup: 'to'
-        },
-        {
-            label: 'change',
-            pattern: /^Update dependency (?<dependency>.+?) to (?<to>.+?)$/u,
-            replace: 'Update dependency $<dependency> to $<to>',
-            keyGroup: 'dependency',
-            versionGroup: 'to'
-        },
-        {
-            label: 'change',
-            pattern: /^⬆️ Update (?<dependency>.+?)$/u,
-            replace: '⬆️ Update $<dependency>',
-            keyGroup: 'dependency',
-            collapse: 'same'
         }
     ],
     versionBumps: {

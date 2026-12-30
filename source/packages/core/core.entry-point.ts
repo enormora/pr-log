@@ -5,6 +5,7 @@ import { createGitHubPullRequestChangedFilesReader } from '../../lib/github-pull
 import { createCommandStringExecutor, createGitCommandRunner } from '../../lib/git-command-runner.ts';
 import { getPullRequestLabels } from '../../lib/get-pull-request-label.ts';
 import {
+    createDependencyUpgradeCollapseRules as createDependencyUpgradeRules,
     defaultPrLogConfig as defaultPrLogConfigValue,
     type CollapseRule as CollapseRuleValue,
     type PrLogConfig as PrLogConfigValue
@@ -72,6 +73,7 @@ export function createPrLogEngine(options: Readonly<PrLogEngineOptions>): PrLogE
 
 export const defaultValidLabels: ReadonlyMap<string, string> = new Map(defaultValidLabelsValue);
 export const defaultPrLogConfig: PrLogConfigValue = defaultPrLogConfigValue;
+export const createDependencyUpgradeCollapseRules: () => readonly CollapseRuleValue[] = createDependencyUpgradeRules;
 
 export type ChangelogBaseRef = ChangelogBaseRefValue;
 export type ChangelogEntryInput = ChangelogEntryInputValue;
