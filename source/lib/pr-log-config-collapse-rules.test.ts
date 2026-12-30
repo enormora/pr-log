@@ -1,6 +1,23 @@
 import assert from 'node:assert';
 import { createPrLogConfigFromPackageInfo } from './pr-log-config.ts';
 
+test('preserves ignored labels when enabling dependency upgrade grouping', function () {
+    const config = createPrLogConfigFromPackageInfo({
+        'pr-log': { ignoredLabels: [ 'release' ], collapseDependencyUpgrades: true }
+    });
+
+    assert.deepStrictEqual(config.ignoredLabels, [ 'release' ]);
+});
+
+test('rejects a non-boolean dependency upgrade setting', function () {
+    assert.throws(
+        function () {
+            createPrLogConfigFromPackageInfo({ 'pr-log': { collapseDependencyUpgrades: 'true' } });
+        },
+        { message: 'pr-log.collapseDependencyUpgrades must be a boolean' }
+    );
+});
+
 test('reads highest-version collapse rules from package info', function () {
     const config = createPrLogConfigFromPackageInfo({
         'pr-log': {

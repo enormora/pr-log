@@ -1,4 +1,5 @@
-import { isArray, isPlainObject, isString } from '@sindresorhus/is';
+import { isArray, isBoolean, isPlainObject, isString } from '@sindresorhus/is';
+import { createDependencyUpgradeRuleDefinitions } from './dependency-upgrade-collapse-rules.ts';
 import { defaultValidLabels } from './valid-labels.ts';
 import {
     createDefaultVersionBumpConfig,
@@ -174,20 +175,39 @@ function createCollapseRule(rule: Readonly<Record<string, unknown>>): CollapseRu
     return sameTitleRule ?? highestVersionRule ?? createVersionChainCollapseRule(baseRule, rule);
 }
 
-function getCollapseRules(packageInfo: PackageInfo): readonly CollapseRule[] {
-    const prLogConfig = packageInfo['pr-log'];
+export function createDependencyUpgradeCollapseRules(): readonly CollapseRule[] {
+    return createDependencyUpgradeRuleDefinitions().map(createCollapseRule);
+}
 
-    if (!isPlainObject(prLogConfig) || !isArray(prLogConfig.collapseRules)) {
+function parseCustomCollapseRules(collapseRules: unknown): readonly CollapseRule[] {
+    if (!isArray(collapseRules)) {
         return [];
     }
 
-    return prLogConfig.collapseRules.map(function (rule) {
+    return collapseRules.map(function (rule) {
         if (!isPlainObject(rule)) {
             throw new TypeError('pr-log.collapseRules[] entries must be objects');
         }
 
         return createCollapseRule(rule);
     });
+}
+
+function getCollapseRules(packageInfo: PackageInfo): readonly CollapseRule[] {
+    const prLogConfig = packageInfo['pr-log'];
+    if (!isPlainObject(prLogConfig)) {
+        return [];
+    }
+
+    const { collapseDependencyUpgrades, collapseRules } = prLogConfig;
+    if (collapseDependencyUpgrades !== undefined && !isBoolean(collapseDependencyUpgrades)) {
+        throw new TypeError('pr-log.collapseDependencyUpgrades must be a boolean');
+    }
+
+    const customRules = parseCustomCollapseRules(collapseRules);
+    return collapseDependencyUpgrades === true
+        ? [ ...customRules, ...createDependencyUpgradeCollapseRules() ]
+        : customRules;
 }
 
 function getVersionBumps(packageInfo: PackageInfo, validLabels: ReadonlyMap<string, string>): VersionBumpConfig {

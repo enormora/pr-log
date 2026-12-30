@@ -1,6 +1,7 @@
 // @ts-check
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createDependencyUpgradeRuleDefinitions } from './source/lib/dependency-upgrade-collapse-rules.ts';
 
 const projectFolder = process.cwd();
 const sourcesFolder = path.join(projectFolder, 'target/build/source');
@@ -90,25 +91,7 @@ function createChangelogSettings() {
         packageTagFormat: '{packageName}@{version}',
         pullRequestLog: {
             ignoredLabels: [ 'release' ],
-            collapseRules: [
-                {
-                    label: 'upgrade',
-                    pattern: '^(?<prefix>⬆️ )?Update dependency (?<dependency>.+?) from (?<from>.+?) to (?<to>.+?)$',
-                    replace: '$<prefix>Update dependency $<dependency> from $<from> to $<to>'
-                },
-                {
-                    label: 'upgrade',
-                    pattern: '^(?<prefix>⬆️ )?Update (?:dependency )?`?(?<dependency>.+?)`? to `?(?<to>[^` ]+)`?$',
-                    replace: '$<prefix>Update dependency $<dependency> to $<to>',
-                    versionGroup: 'to'
-                },
-                {
-                    label: 'upgrade',
-                    pattern: '^(?<prefix>⬆️ )?(?<dependency>Lock file maintenance|Update (?:.+ dependencies|eslint))$',
-                    replace: '$<prefix>$<dependency>',
-                    collapse: 'same'
-                }
-            ]
+            collapseRules: createDependencyUpgradeRuleDefinitions()
         },
         outputs: [
             {
