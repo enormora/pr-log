@@ -31,14 +31,14 @@ jobs:
             should_publish: ${{ steps.publish-target.outputs.should_publish }}
             publish_commit_sha: ${{ steps.publish-target.outputs.publish_commit_sha }}
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ github.workflow_sha }}
                   fetch-depth: 0
                   persist-credentials: false
 
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26
 
@@ -82,13 +82,13 @@ jobs:
             id-token: write # required by npm trusted publishing to mint the OIDC token
             pull-requests: read # required for release changelog attribution
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ github.workflow_sha }}
                   persist-credentials: false
 
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26
 
@@ -98,7 +98,7 @@ jobs:
             - name: Verify workflow release tooling
               run: bash .github/scripts/verify-release-tooling.sh packtory
 
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ needs.authorize-release.outputs.publish_commit_sha }}
                   fetch-depth: 0
