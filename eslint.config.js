@@ -24,7 +24,12 @@ export default [
     },
     {
         ...nodeConfigFileConfig,
-        files: [ 'eslint.config.js', 'mocha.config.json', 'packtory.config.js' ]
+        files: [
+            'eslint.config.js',
+            'mocha.config.json',
+            'packtory.config.js',
+            'tool-configurations/*.config.js'
+        ]
     },
     {
         ...mochaNodeAssertConfig,

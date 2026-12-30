@@ -1,0 +1,20 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "source/packages/core/core.entry-point.ts!",
+        "source/**/*.test.ts",
+        "tool-configurations/*.config.js",
+        "packtory.config.js"
+    ],
+    "project": [
+        "source/**/*.ts!",
+        "!source/**/*.test.ts!",
+        "*.js",
+        "tool-configurations/*.js"
+    ],
+    "ignoreDependencies": [
+        "@ls-lint/ls-lint",
+        "jscpd",
+        "c8"
+    ]
+}
