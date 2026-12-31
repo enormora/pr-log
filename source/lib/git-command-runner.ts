@@ -2,7 +2,7 @@ import { oneLine } from 'common-tags';
 import { parseCommandString } from 'execa';
 import { splitByString, splitByPattern } from './split.ts';
 
-export type RemoteAlias = {
+type RemoteAlias = {
     readonly alias: string;
     readonly url: string;
 };
@@ -44,7 +44,7 @@ export type GitCommandRunner = {
     getFirstParentCommitLogs: (from: string) => Promise<readonly FirstParentCommitLogEntry[]>;
 };
 
-export type GitCommandResult = {
+type GitCommandResult = {
     readonly stdout: string;
 };
 

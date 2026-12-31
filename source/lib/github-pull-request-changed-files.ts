@@ -1,18 +1,8 @@
 import type { Octokit } from '@octokit/rest';
-import { splitByString } from './split.ts';
+import { determineRepoDetails } from './repo-details.ts';
 import type { PullRequestChangedFile, PullRequestChangedFilesReader } from './pull-request-changed-files.ts';
 
 type PullRequestFile = Readonly<Awaited<ReturnType<Octokit['pulls']['listFiles']>>['data'][number]>;
-
-function determineRepoDetails(githubRepo: string): Readonly<[owner: string, repo: string]> {
-    const [ owner, repo ] = splitByString(githubRepo, '/');
-
-    if (repo === undefined) {
-        throw new TypeError('Could not find a repository');
-    }
-
-    return [ owner, repo ];
-}
 
 async function getPullRequestChangedFiles(
     githubClient: Readonly<Octokit>,

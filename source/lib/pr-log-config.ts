@@ -3,7 +3,7 @@ import { createDependencyUpgradeRuleDefinitions } from './dependency-upgrade-col
 import { defaultValidLabels } from './valid-labels.ts';
 import {
     createDefaultVersionBumpConfig,
-    parseVersionBumpConfig,
+    getVersionBumpConfig,
     type VersionBumpConfig
 } from './version-bump-config.ts';
 
@@ -210,22 +210,6 @@ function getCollapseRules(packageInfo: PackageInfo): readonly CollapseRule[] {
         : customRules;
 }
 
-function getVersionBumps(packageInfo: PackageInfo, validLabels: ReadonlyMap<string, string>): VersionBumpConfig {
-    const prLogConfig = packageInfo['pr-log'];
-
-    if (!isPlainObject(prLogConfig) || !Object.hasOwn(prLogConfig, 'versionBumps')) {
-        return createDefaultVersionBumpConfig(validLabels);
-    }
-
-    const { versionBumps } = prLogConfig;
-
-    if (!isPlainObject(versionBumps)) {
-        throw new TypeError('Configured version bumps must be an object');
-    }
-
-    return parseVersionBumpConfig(versionBumps, validLabels);
-}
-
 export function createPrLogConfigFromPackageInfo(
     packageInfo: PackageInfo,
     fallbackConfig: PrLogConfig = defaultPrLogConfig
@@ -235,7 +219,7 @@ export function createPrLogConfigFromPackageInfo(
     return {
         validLabels,
         ignoredLabels: readStringArrayConfig(packageInfo, 'ignoredLabels'),
-        versionBumps: getVersionBumps(packageInfo, validLabels),
+        versionBumps: getVersionBumpConfig(packageInfo, validLabels),
         dateFormat: getDateFormat(packageInfo),
         collapseRules: getCollapseRules(packageInfo),
         labelLookupIntervalMilliseconds: fallbackConfig.labelLookupIntervalMilliseconds,

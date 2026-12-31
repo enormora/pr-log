@@ -1,9 +1,5 @@
 import assert from 'node:assert';
-import {
-    renderChangelogMarkdown,
-    renderGroupedTargetChangelogMarkdown,
-    renderTargetChangelogMarkdown
-} from './render-changelog-markdown.ts';
+import { renderChangelogMarkdown, renderGroupedTargetChangelogMarkdown } from './render-changelog-markdown.ts';
 import { defaultPrLogConfig } from './pr-log-config.ts';
 
 test('renders released changelog markdown', function () {
@@ -35,10 +31,9 @@ test('renders unreleased changelog markdown without a title', function () {
 });
 
 test('renders target changelog markdown', function () {
-    const changelog = renderTargetChangelogMarkdown({
+    const changelog = renderChangelogMarkdown({
         config: defaultPrLogConfig,
         currentDate: new Date(0),
-        targetName: 'pkg-a',
         mergedPullRequests: [ { id: 1, title: 'Fix bug', label: 'bug' } ],
         githubRepo: 'owner/repo',
         unreleased: true,
@@ -50,10 +45,9 @@ test('renders target changelog markdown', function () {
 });
 
 test('renders linkless changelog entries', function () {
-    const changelog = renderTargetChangelogMarkdown({
+    const changelog = renderChangelogMarkdown({
         config: defaultPrLogConfig,
         currentDate: new Date(0),
-        targetName: 'pkg-a',
         mergedPullRequests: [ { id: undefined, title: 'Update dependency to 1.2.3', label: 'bug' } ],
         githubRepo: 'owner/repo',
         unreleased: true,

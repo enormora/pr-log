@@ -4,6 +4,14 @@ export type PullRequestWithLabel = PullRequest & {
     readonly label: string;
 };
 
+export type LinklessChangelogEntry = {
+    readonly id: undefined;
+    readonly title: string;
+    readonly label: string;
+};
+
+export type ChangelogEntryInput = LinklessChangelogEntry | PullRequestWithLabel;
+
 export type PullRequestLabelReader = {
     getLabels: (githubRepo: string, pullRequestId: number) => Promise<readonly string[]>;
 };

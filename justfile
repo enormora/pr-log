@@ -11,7 +11,19 @@ eslint *OPTIONS:
 
 eslint-fix: (eslint '--fix')
 
-lint: eslint
+lint-filename:
+    ls-lint -config tool-configurations/ls-lint.yml
+
+lint-dependencies:
+    depcruise source tool-configurations eslint.config.js packtory.config.js --config tool-configurations/dependency-cruiser.config.js
+
+lint-unused-code:
+    knip --config tool-configurations/knip.json
+
+lint-duplication:
+    jscpd source --config tool-configurations/jscpd.json
+
+lint: eslint lint-filename lint-dependencies lint-unused-code lint-duplication
 
 lint-fix: eslint-fix
 

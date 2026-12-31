@@ -1,6 +1,6 @@
 import { isArray, isPlainObject, isString } from '@sindresorhus/is';
 
-export const versionBumpLevels = [ 'major', 'minor', 'patch' ] as const;
+const versionBumpLevels = [ 'major', 'minor', 'patch' ] as const;
 
 export type VersionBumpLevel = typeof versionBumpLevels[number];
 
@@ -79,7 +79,7 @@ function assertSupportedVersionBumpLevels(versionBumps: Readonly<Record<string, 
     }
 }
 
-export function parseVersionBumpConfig(
+function parseVersionBumpConfig(
     versionBumps: Readonly<Record<string, unknown>>,
     validLabels: ReadonlyMap<string, string>
 ): VersionBumpConfig {

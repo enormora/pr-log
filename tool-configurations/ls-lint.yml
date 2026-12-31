@@ -1,0 +1,6 @@
+ls:
+    source:
+        .dir: kebab-case
+        .ts: kebab-case
+        .entry-point.ts: kebab-case
+        .test.ts: kebab-case
