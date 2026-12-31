@@ -26,10 +26,10 @@
         "true-myth": "9.4.0"
     },
     "devDependencies": {
-        "@enormora/eslint-config-base": "0.0.91",
-        "@enormora/eslint-config-mocha-node-assert": "0.0.43",
-        "@enormora/eslint-config-node": "0.0.57",
-        "@enormora/eslint-config-typescript": "0.0.96",
+        "@enormora/eslint-config-base": "0.0.92",
+        "@enormora/eslint-config-mocha-node-assert": "0.0.44",
+        "@enormora/eslint-config-node": "0.0.58",
+        "@enormora/eslint-config-typescript": "0.0.97",
         "@enormora/tsconfig": "0.0.3",
         "@packtory/cli": "0.0.132",
         "@types/common-tags": "1.8.4",
