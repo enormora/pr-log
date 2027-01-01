@@ -116,7 +116,6 @@ export function createProgram(dependencies: ProgramDependencies): Program {
     const program = createCommand(packageMetadata.name);
 
     program
-        .storeOptionsAsProperties(false)
         .description(packageMetadata.description)
         .version(packageMetadata.version)
         .argument('[version-number]', 'Desired version number. Must not be provided when --unreleased was specified')
