@@ -1,3 +1,19 @@
+## 6.6.1 (January 1, 2027)
+
+### Enhancements
+
+* Bump the minor version for `enhancement` pull requests by default ([#813](https://github.com/enormora/pr-log/pull/813))
+
+### Dependency Upgrades
+
+* Update @pr-log/core to 0.0.7
+* ⬆️ Update dependency commander to v15.1.0 ([#788](https://github.com/enormora/pr-log/pull/788))
+* ⬆️ Update dependency git-url-parse to v17.0.1 ([#811](https://github.com/enormora/pr-log/pull/811))
+
+### Build-Related
+
+* Extend static analysis and lock GitHub Actions dependencies ([#809](https://github.com/enormora/pr-log/pull/809))
+
 ## 6.6.0 (December 30, 2026)
 
 ### Features
