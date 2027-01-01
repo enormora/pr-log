@@ -7,8 +7,8 @@ test('uses the default version bump config when none is provided', function () {
 
     assert.deepStrictEqual(actual, {
         major: [ 'breaking' ],
-        minor: [ 'feature' ],
-        patch: [ 'bug', 'enhancement', 'documentation', 'upgrade', 'refactor', 'build' ]
+        minor: [ 'feature', 'enhancement' ],
+        patch: [ 'bug', 'documentation', 'upgrade', 'refactor', 'build' ]
     });
 });
 
