@@ -32,7 +32,7 @@
         "@enormora/eslint-config-typescript": "0.0.98",
         "@enormora/tsconfig": "0.0.3",
         "@ls-lint/ls-lint": "2.3.2",
-        "@packtory/cli": "0.0.132",
+        "@packtory/cli": "0.0.133",
         "@types/common-tags": "1.8.4",
         "@types/mocha": "10.0.10",
         "@types/node": "26.6.12",
