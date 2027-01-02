@@ -1,3 +1,13 @@
+## 0.0.7 (January 2, 2027)
+
+### Enhancements
+
+* Bump the minor version for `enhancement` pull requests by default ([#813](https://github.com/enormora/pr-log/pull/813))
+
+### Build-Related
+
+* Extend static analysis and lock GitHub Actions dependencies ([#809](https://github.com/enormora/pr-log/pull/809))
+
 ## 0.0.7 (January 1, 2027)
 
 ### Enhancements
